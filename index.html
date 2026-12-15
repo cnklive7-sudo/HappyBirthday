@@ -126,19 +126,20 @@
         .clear-result {
             position: fixed;
             left: 50%;
-            transform: translateX(-50%);
-            background: white;
-            padding: 22px 26px;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.98);
+            padding: 22px 24px;
             border-radius: 24px;
-            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.45);
             max-width: 360px;
-            width: 88%;
+            width: 90%;
             font-weight: 700;
             font-size: 1.05rem;
-            z-index: 1000;
-            pointer-events: none;
+            z-index: 9999;
+            pointer-events: auto;
             border: 4px solid var(--primary-pink);
-            animation: popAndFloat 6s ease-in-out forwards;
+            animation: popAndFloat 6.5s ease-in-out forwards;
             line-height: 1.6;
             text-align: center;
         }
@@ -161,11 +162,11 @@
         }
 
         @keyframes popAndFloat {
-            0% { transform: translate(-50%, 60px) scale(0.5); opacity: 0; }
-            10% { transform: translate(-50%, 0) scale(1.05); opacity: 1; }
-            15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-            85% { transform: translate(-50%, -10px) scale(1); opacity: 1; }
-            100% { transform: translate(-50%, -60px) scale(0.8); opacity: 0; }
+            0% { transform: translate(-50%, -30%) scale(0.5); opacity: 0; }
+            10% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+            15% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            85% { transform: translate(-50%, -52%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -70%) scale(0.8); opacity: 0; }
         }
 
         @keyframes fadeIn { 
@@ -351,18 +352,15 @@
             res.classList.add('clear-result');
             res.innerHTML = text;
             
-            // Position either top or bottom so it doesn't block the main card completely
-            const isTop = Math.random() > 0.5;
-            if (isTop) {
-                res.style.top = "5vh";
-            } else {
-                res.style.bottom = "8vh";
-            }
+            // Allow user to tap to dismiss early on mobile
+            res.onclick = function() {
+                res.remove();
+            };
 
             document.body.appendChild(res);
             setTimeout(() => { 
                 if(res.parentNode) res.remove(); 
-            }, 6000);
+            }, 6500);
         }
 
         // --- Main Celebration & Prediction Logic ---
@@ -371,6 +369,7 @@
 
             // Get friend's name if entered
             const rawName = document.getElementById('bday-name').value.trim();
+            const name = rawName || "යාළුවා";
             const nameTag = rawName ? `<span class="text-pink-600 underline">${rawName}</span>, ` : "";
 
             const emojis = type === 'yes' 
@@ -393,7 +392,7 @@
                 `🚀 <b>සුපිරිම වසරක්!</b> <br>${nameTag}මේ අවුරුද්දේ ඔයා හිතන පතන හැමදේම සාර්ථක වෙලා, ෆොටෝ වලට පට්ට ලස්සනට ඉන්න ලැබෙන වසරක්! 📸`,
                 `💰 <b>කෝටිපති යෝගය!</b> <br>${nameTag}මේ අලුත් වයසේදී ඔයාට ලොතරැයියක් ඇදෙන්න පුළුවන්... (හැබැයි ටිකට් එකක් ගත්තොත් විතරයි!) 🤑`,
                 `🎈 <b>ආදර වාසනාව!</b> <br>${nameTag}තනිකඩ ජීවිතේට තිත තියලා, මේ අවුරුද්දේවත් කෙනෙක් සෙට් වෙන්න කියලා අපි ප්‍රාර්ථනා කරනවා! ❤️`,
-                `🔥 <b>නාකි වුණාට මොකද!</b> <br>${nameTag}වයසට ගියාට තාම කොල්ලා/කෙල්ල වගේ ඉන්න ඔයාට සුබම සුබ උපන්දිනයක් වේවා! 😎`
+                `🔥 <b>නාකි වුණාට මොකද!</b> <br>${nameTag}වයසට ගියාට තාම කොල්ලා/කෙල්ල වගේ ඉන්න ඔයාට සුබම සුබ උපන්දිනයක් වේවා! 😎`,
                 `🎂 <b>Cake Boss!</b> <br><b>${name}</b>, මේ අවුරුද්දේ උපන්දින කේක් කෑලි වැඩිපුරම හම්බවෙන්නේ ඔබට! Diet ඒක අදින් ඉවරයි!`,
                 `🎁 <b>Gift Magnet!</b> <br><b>${name}</b>, යාළුවන්ගේ සල්ලි වලින් වටිනාම තෑග්ගක් මේ අවුරුද්දේ ඔබේ අතට එනවා... හැබැයි ඉල්ලගන්න වෙයි!`,
                 `📸 <b>Main Character!</b> <br><b>${name}</b>, අද ඉඳන් අවුරුද්දක් යනකල් හැම photo එකකම center එකේ ඉන්නේ ඔබ! Camera shy අමතක කරන්න!`,
@@ -412,7 +411,7 @@
                 `🐒 <b>වඳුරු නැටුම!</b> <br>${nameTag}අද උපන්දින පාටියේදී සින්දුවක් දැම්මොත් ඔයාට පිස්සුවෙන් වගේ නටන්න සිද්ධ වෙනවා! 💃`,
                 `🍕 <b>බඩගිනි වාසනාව!</b> <br>${nameTag}අද ඔයාට කේක් කෑල්ලක්වත් ඉතුරු වෙන්නේ නෑ, යාළුවෝ ඔක්කොම ටික කාලා ඉවර කරයි! 😋`,
                 `🤦‍♂️ <b>අමතක වීම!</b> <br>${nameTag}අද ඔයාගේ උපන්දිනය කියලා ඔයාටම අමතක වෙලා, අන්තිමට රෑ 11.59ට මතක් වෙන්න නියමිතයි! ⏰`,
-                `🤡 <b>පට්ට ආතල්!</b> <br>${nameTag}මේ අවුරුද්දෙත් ඔයාට තනියම තමයි 'Happy Birthday to me' කියලා සින්දු කියන්න වෙන්නේ! 🎤`
+                `🤡 <b>පට්ට ආතල්!</b> <br>${nameTag}මේ අවුරුද්දෙත් ඔයාට තනියම තමයි 'Happy Birthday to me' කියලා සින්දු කියන්න වෙන්නේ! 🎤`,
                 `🕯️ <b>Candle Duty!</b> <br><b>${name}</b>, කේක් එක කපනකොට candle නිවන්න ගිහින් ඇහිබැම ටික පිච්චෙන්න පොඩි chance එකක් තියෙනවා!`,
                 `💸 <b>Treat Trap!</b> <br><b>${name}</b>, 'Treat එකක් දෙන්න සල්ලි නෑ' කිව්වත්, යාළුවෝ ටික ඔබව හෝටලේට ඇදගෙන ගිහින් bill එක ඔබේ අතේ තියනවා!`,
                 `👴 <b>Age Alert!</b> <br><b>${name}</b>, තවත් අවුරුද්දක් වයසට ගියා කියලා මතක් කරන්න කවුරුත් නැති වුණත්, දණහිස් දෙකෙන් ඒක තේරෙයි!`,
