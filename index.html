@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Predictor | Fun Edition</title>
+    <!-- Tailwind CSS for responsive layout & utilities -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for fun celebratory sound effects without external files -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700;900&family=Poppins:wght@600;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-pink: #ff007f;
+            --primary-purple: #7928ca;
+            --success-green: #00b09b;
+            --bg-gradient: linear-gradient(135deg, #ff758c 0%, #ff7eb3 50%, #ffb199 100%);
+        }
+
+        body { 
+            background: var(--bg-gradient); 
+            font-family: 'Poppins', 'Noto Sans Sinhala', sans-serif; 
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Animated Background Floating Shapes */
+        .bg-bubbles {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .container-card { 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px);
+            border-radius: 32px; 
+            border: 4px solid var(--primary-pink); 
+            box-shadow: 0 20px 50px rgba(255, 0, 127, 0.25);
+            position: relative;
+            z-index: 10; 
+            transition: transform 0.3s ease;
+        }
+
+        .rainbow-text {
+            font-weight: 900;
+            background: linear-gradient(to right, #ff007f, #ff5e62, #ff9966, #7928ca, #00c6ff, #ff007f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+            animation: rainbow-animation 4s linear infinite;
+            background-size: 300% 100%;
+        }
+
+        @keyframes rainbow-animation {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Bouncing Cake Animation */
+        .cake-bounce {
+            display: inline-block;
+            animation: bounceCake 2s infinite ease-in-out;
+        }
+
+        @keyframes bounceCake {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-5px) rotate(5deg); }
+        }
+
+        /* Main Action Button */
+        .btn-main { 
+            background: linear-gradient(45deg, #ff007f, #7928ca);
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(255, 0, 127, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn-main:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(255, 0, 127, 0.5);
+        }
+
+        .btn-main:active {
+            transform: scale(0.95);
+        }
+
+        /* Choice Buttons */
+        #yes-btn { 
+            background: linear-gradient(45deg, #00b09b, #96c93d);
+            color: white; 
+            box-shadow: 0 8px 20px rgba(0, 176, 155, 0.3);
+        }
+        #no-btn { 
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white; 
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.3);
+        }
+
+        .choice-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .choice-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+        .choice-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Floating Popup Result Card */
+        .clear-result {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 22px 26px;
+            border-radius: 24px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            max-width: 360px;
+            width: 88%;
+            font-weight: 700;
+            font-size: 1.05rem;
+            z-index: 1000;
+            pointer-events: none;
+            border: 4px solid var(--primary-pink);
+            animation: popAndFloat 6s ease-in-out forwards;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        /* Floating Emojis */
+        .emoji {
+            position: fixed;
+            bottom: -60px;
+            font-size: 2.5rem;
+            user-select: none;
+            pointer-events: none;
+            z-index: 50;
+            animation: moveUp 3.2s linear forwards;
+        }
+
+        @keyframes moveUp {
+            0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 1; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-115vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes popAndFloat {
+            0% { transform: translate(-50%, 60px) scale(0.5); opacity: 0; }
+            10% { transform: translate(-50%, 0) scale(1.05); opacity: 1; }
+            15% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            85% { transform: translate(-50%, -10px) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -60px) scale(0.8); opacity: 0; }
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="p-4">
+
+    <!-- Background Decorative Layer -->
+    <div class="bg-bubbles" id="bg-bubbles"></div>
+
+    <!-- Main Interactive Card -->
+    <div class="container-card w-full max-w-md p-6 sm:p-10 text-center">
+        
+        <!-- Animated Cake Icon -->
+        <div class="text-6xl sm:text-7xl mb-2 cake-bounce">🎂</div>
+        
+        <!-- Title -->
+        <h1 class="rainbow-text text-3xl sm:text-4xl tracking-tight mb-1">Happy Birthday!</h1>
+        <span class="text-pink-600 font-extrabold text-lg sm:text-xl block mb-3">Special BirthDay Edition 🎉</span>
+        
+        <!-- Mandatory Name Input for Personalization -->
+        <div id="name-input-box" class="mb-5">
+            <input type="text" id="bday-name" placeholder="Enter Your Name" required
+                oninput="clearNameError()"
+                class="w-full px-4 py-2.5 text-center text-gray-700 bg-pink-50 border-2 border-pink-200 rounded-full focus:outline-none focus:border-pink-500 font-semibold text-sm sm:text-base transition"
+                maxlength="20">
+            <p id="name-error" class="hidden text-red-600 text-xs font-bold mt-2 animate-bounce">
+                කරුණාකර ඔබේ නම ඇතුළත් කරන්න! ⚠️
+            </p>
+        </div>
+
+        <p class="text-gray-600 font-semibold text-sm sm:text-base mb-6">
+            අලුත් වයසට පා තබන ඔබේ අනාගත වාසනාව සහ පාටි තත්ත්වය බලමුද? 🥳
+        </p>
+        
+        <!-- Step 1 Button -->
+        <button class="btn-main px-8 py-4 text-lg sm:text-xl w-full sm:w-auto" id="main-btn" onclick="showChoices()">
+            මේ ඔබේ සුපිරිම වසරද? 🎁
+        </button>
+
+        <!-- Step 2 Choice Buttons -->
+        <div class="hidden mt-4 animate-fade-in" id="choices">
+            <p class="font-extrabold text-gray-800 text-sm sm:text-base mb-3">ඔබේ පිළිතුර තෝරන්න (ඇත්තම කියන්න!):</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button id="yes-btn" class="choice-btn px-6 py-3.5 rounded-2xl font-bold text-base sm:text-lg flex-1" onclick="celebrate('yes')">
+                    ඔව්, අනිවා! 😎
+                </button>
+                <button id="no-btn" class="choice-btn px-6 py-3.5 rounded-2xl font-bold text-base sm:text-lg flex-1" onclick="celebrate('no')">
+                    නෑ අනේ! 😢
+                </button>
+            </div>
+        </div>
+
+        <!-- Reset Link -->
+        <div class="mt-6">
+            <button onclick="resetApp()" class="text-pink-600 hover:text-pink-800 font-bold text-xs sm:text-sm tracking-wider uppercase transition cursor-pointer">
+                ආයෙත් බලමු ↺
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Modal for Admin Panel (Replaces prompt/alert) -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border-4 border-pink-500">
+            <h3 class="text-xl font-extrabold text-gray-800 mb-2">🔐 Admin Access</h3>
+            <p class="text-xs text-gray-500 mb-4">රහස් අංකය ඇතුළත් කරන්න (Hint: 1234)</p>
+            <input type="password" id="admin-pass" placeholder="Passcode" class="w-full px-4 py-2 border-2 border-gray-300 rounded-xl text-center mb-3 focus:outline-none focus:border-pink-500">
+            <p id="admin-error" class="text-red-500 text-xs font-bold mb-3 hidden">වැරදි මුරපදයක්! නැවත උත්සාහ කරන්න.</p>
+            <div id="admin-stats" class="hidden bg-pink-50 p-3 rounded-xl mb-4">
+                <p class="text-sm font-bold text-gray-700">Total Page Views: <span id="view-count-display" class="text-pink-600 text-lg">0</span></p>
+            </div>
+            <div class="flex gap-2 justify-center">
+                <button id="admin-login-btn" onclick="verifyAdmin()" class="bg-pink-600 text-white px-5 py-2 rounded-xl font-bold text-sm hover:bg-pink-700">Check</button>
+                <button onclick="closeAdmin()" class="bg-gray-200 text-gray-700 px-5 py-2 rounded-xl font-bold text-sm hover:bg-gray-300">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Copyright (Double-click for Admin) -->
+    <div class="fixed bottom-3 text-xs sm:text-sm font-bold text-white drop-shadow-md tracking-wide cursor-pointer z-20" ondblclick="openAdminModal()" title="Double click for stats">
+        © Chathura Kodithuwakku | Birthday Fun 🎉
+    </div>
+
+    <script>
+        // --- Page View Counter ---
+        let views = localStorage.getItem('bday_page_views');
+        views = views ? parseInt(views) + 1 : 1;
+        localStorage.setItem('bday_page_views', views);
+
+        // --- Sound Effects using Tone.js ---
+        function playFunSound(type) {
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                const now = Tone.now();
+
+                if (type === 'click') {
+                    synth.triggerAttackRelease("C5", "16n", now);
+                } else if (type === 'yes') {
+                    // Happy Birthday / Celebration Arpeggio
+                    synth.triggerAttackRelease(["C4", "E4", "G4"], "8n", now);
+                    synth.triggerAttackRelease(["E4", "G4", "C5"], "8n", now + 0.15);
+                    synth.triggerAttackRelease(["G4", "C5", "E5"], "4n", now + 0.3);
+                } else if (type === 'no') {
+                    // Funny "Wah-Wah" Descending Trombone-style notes
+                    synth.triggerAttackRelease("D4", "8n", now);
+                    synth.triggerAttackRelease("C#4", "8n", now + 0.2);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.4);
+                    synth.triggerAttackRelease("B3", "2n", now + 0.6);
+                }
+            } catch (e) {
+                console.log("Audio skipped:", e);
+            }
+        }
+
+        // --- UI Flow Functions ---
+        function clearNameError() {
+            const nameInput = document.getElementById('bday-name');
+            const nameError = document.getElementById('name-error');
+            nameError.classList.add('hidden');
+            nameInput.classList.remove('border-red-500', 'bg-red-50');
+            nameInput.classList.add('border-pink-200', 'bg-pink-50');
+        }
+
+        function showChoices() {
+            const nameInput = document.getElementById('bday-name');
+            const nameError = document.getElementById('name-error');
+            
+            // Validate that name is entered
+            if (!nameInput.value.trim()) {
+                playFunSound('no');
+                nameError.classList.remove('hidden');
+                nameInput.classList.remove('border-pink-200', 'bg-pink-50');
+                nameInput.classList.add('border-red-500', 'bg-red-50');
+                nameInput.focus();
+                return;
+            }
+
+            playFunSound('click');
+            document.getElementById('choices').classList.remove('hidden');
+            document.getElementById('main-btn').classList.add('hidden');
+            document.getElementById('name-input-box').classList.add('hidden');
+        }
+
+        function resetApp() {
+            playFunSound('click');
+            clearNameError();
+            // Clear any floating popups
+            document.querySelectorAll('.clear-result').forEach(r => r.remove());
+            // Reset buttons
+            document.getElementById('choices').classList.add('hidden');
+            document.getElementById('main-btn').classList.remove('hidden');
+            document.getElementById('name-input-box').classList.remove('hidden');
+        }
+
+        // --- Emoji Particle Explosion ---
+        function createEmoji(emojiSymbol) {
+            const emoji = document.createElement('div');
+            emoji.classList.add('emoji');
+            emoji.innerText = emojiSymbol;
+            emoji.style.left = (Math.random() * 90 + 2) + "vw";
+            emoji.style.animationDuration = (Math.random() * 1.5 + 2.2) + "s";
+            emoji.style.fontSize = (Math.random() * 1.2 + 1.8) + "rem";
+            document.body.appendChild(emoji);
+            setTimeout(() => { emoji.remove(); }, 3500);
+        }
+
+        // --- Display Floating Result Card ---
+        function displayClearResult(text) {
+            const oldResults = document.querySelectorAll('.clear-result');
+            oldResults.forEach(r => r.remove());
+
+            const res = document.createElement('div');
+            res.classList.add('clear-result');
+            res.innerHTML = text;
+            
+            // Position either top or bottom so it doesn't block the main card completely
+            const isTop = Math.random() > 0.5;
+            if (isTop) {
+                res.style.top = "5vh";
+            } else {
+                res.style.bottom = "8vh";
+            }
+
+            document.body.appendChild(res);
+            setTimeout(() => { 
+                if(res.parentNode) res.remove(); 
+            }, 6000);
+        }
+
+        // --- Main Celebration & Prediction Logic ---
+        function celebrate(type) {
+            playFunSound(type);
+
+            // Get friend's name if entered
+            const rawName = document.getElementById('bday-name').value.trim();
+            const nameTag = rawName ? `<span class="text-pink-600 underline">${rawName}</span>, ` : "";
+
+            const emojis = type === 'yes' 
+                ? ['🎂', '🥳', '🎁', '🎈', '🍾', '💰', '👑', '✨', '🍰', '🔥'] 
+                : ['😂', '🤣', '🕯️', '💸', '🙈', '🤡', '🐒', '🍕', '👻', '🤦‍♂️'];
+            
+            // Spawn 35 celebratory emojis
+            for(let i = 0; i < 35; i++) {
+                setTimeout(() => {
+                    createEmoji(emojis[Math.floor(Math.random() * emojis.length)]);
+                }, i * 45);
+            }
+
+            // "Yes" - Funny yet awesome Birthday Wishes & Party Predictions
+            const yesAnswers = [
+                `🎂 <b>සුබම සුබ උපන්දිනයක්!</b> <br>${nameTag}අද ඔයාට තෑගි ගොඩක් ලැබෙයි... හැබැයි ඒ ඔක්කොම 'තේ කෝප්ප' සහ 'බිත්ති ඔරලෝසු' වෙන්න පුළුවන්! 😂`,
+                `🥳 <b>පාටි ඕනේ!</b> <br>${nameTag}මේ අවුරුද්දේ ඔයාගේ සල්ලි පසුම්බිය පිරෙයි... හැබැයි අද යාළුවන්ට පාටි දුන්නට පස්සේ ඒක ආයෙත් හිස් වෙයි! 💸`,
+                `👑 <b>රජ වාසනාව!</b> <br>${nameTag}අලුත් වයසත් එක්ක ඔයාගේ ක්‍රෂ් එක ඔයාට 'Happy Birthday' කියලා මැසේජ් එකක් දාන්න ලොකු ඉඩක් තියෙනවා! 😍`,
+                `🍰 <b>කේක් වාසනාව!</b> <br>${nameTag}අද කේක් කපද්දී කේක් කෑල්ලකට වඩා ඔයාගේ මූණේ අයිසින් තැවරෙන්න නියමිතයි! 🤡`,
+                `🚀 <b>සුපිරිම වසරක්!</b> <br>${nameTag}මේ අවුරුද්දේ ඔයා හිතන පතන හැමදේම සාර්ථක වෙලා, ෆොටෝ වලට පට්ට ලස්සනට ඉන්න ලැබෙන වසරක්! 📸`,
+                `💰 <b>කෝටිපති යෝගය!</b> <br>${nameTag}මේ අලුත් වයසේදී ඔයාට ලොතරැයියක් ඇදෙන්න පුළුවන්... (හැබැයි ටිකට් එකක් ගත්තොත් විතරයි!) 🤑`,
+                `🎈 <b>ආදර වාසනාව!</b> <br>${nameTag}තනිකඩ ජීවිතේට තිත තියලා, මේ අවුරුද්දේවත් කෙනෙක් සෙට් වෙන්න කියලා අපි ප්‍රාර්ථනා කරනවා! ❤️`,
+                `🔥 <b>නාකි වුණාට මොකද!</b> <br>${nameTag}වයසට ගියාට තාම කොල්ලා/කෙල්ල වගේ ඉන්න ඔයාට සුබම සුබ උපන්දිනයක් වේවා! 😎`
+            ];
+            
+            // "No" - Hilarious "Athal" Birthday Roasts
+            const noAnswers = [
+                `🤣 <b>අප්පටසිරි!</b> <br>${nameTag}කේක් එකේ ඉටිපන්දම් පත්තු කරන්න ගිහින් මුළු ගෙදරම ෆයර් අලාම් එක වදින්න නියමිතයි! 🚒`,
+                `🕯️ <b>වයසට යාම!</b> <br>${nameTag}ඔයාගේ වයසට හරියන්න ඉටිපන්දම් ගහන්න ගියොත් කේක් එක පේන්නේ නැති වෙන තත්ත්වයක් තියෙන්නේ! 🎂`,
+                `💸 <b>පොකට් එකට තට්ටුයි!</b> <br>${nameTag}අද ඔයා හැංගිලා හිටියත් යාළුවෝ ගෙදරටම ඇවිත් බලෙන්ම පාටි එකක් ගන්නවා සිකුරුයි! 🏃‍♂️`,
+                `🙈 <b>මරු තෑග්ග!</b> <br>${nameTag}ඔයාගේ හොඳම යාළුවා අද ඔයාට තෑග්ගක් විදියට දෙන්නේ පරණ පත්තර වලින් ඔතපු හිස් පෙට්ටියක්! 📦`,
+                `🐒 <b>වඳුරු නැටුම!</b> <br>${nameTag}අද උපන්දින පාටියේදී සින්දුවක් දැම්මොත් ඔයාට පිස්සුවෙන් වගේ නටන්න සිද්ධ වෙනවා! 💃`,
+                `🍕 <b>බඩගිනි වාසනාව!</b> <br>${nameTag}අද ඔයාට කේක් කෑල්ලක්වත් ඉතුරු වෙන්නේ නෑ, යාළුවෝ ඔක්කොම ටික කාලා ඉවර කරයි! 😋`,
+                `🤦‍♂️ <b>අමතක වීම!</b> <br>${nameTag}අද ඔයාගේ උපන්දිනය කියලා ඔයාටම අමතක වෙලා, අන්තිමට රෑ 11.59ට මතක් වෙන්න නියමිතයි! ⏰`,
+                `🤡 <b>පට්ට ආතල්!</b> <br>${nameTag}මේ අවුරුද්දෙත් ඔයාට තනියම තමයි 'Happy Birthday to me' කියලා සින්දු කියන්න වෙන්නේ! 🎤`
+            ];
+
+            const list = (type === 'yes') ? yesAnswers : noAnswers;
+            const finalResult = list[Math.floor(Math.random() * list.length)];
+            
+            displayClearResult(finalResult);
+        }
+
+        // --- Custom Admin Modal Functions ---
+        function openAdminModal() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-pass').value = '';
+            document.getElementById('admin-error').classList.add('hidden');
+            document.getElementById('admin-stats').classList.add('hidden');
+            document.getElementById('admin-login-btn').classList.remove('hidden');
+        }
+
+        function verifyAdmin() {
+            const pass = document.getElementById('admin-pass').value;
+            if (pass === "1234") {
+                document.getElementById('view-count-display').innerText = localStorage.getItem('bday_page_views') || 1;
+                document.getElementById('admin-stats').classList.remove('hidden');
+                document.getElementById('admin-error').classList.add('hidden');
+                document.getElementById('admin-login-btn').classList.add('hidden');
+            } else {
+                document.getElementById('admin-error').classList.remove('hidden');
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
